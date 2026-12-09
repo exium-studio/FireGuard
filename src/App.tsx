@@ -1,18 +1,30 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useFireGuardStore } from './store/useFireGuardStore';
+import {
+  applyExiumThemeToDocument,
+  useExiumThemeStore,
+} from './design-system/exiumTokens';
 import { AdminLayout } from './components/admin/AdminLayout';
 import { MobileAppShell } from './components/mobile/MobileAppShell';
 
 export default function App() {
   const {
     viewMode,
+    darkMode,
     autoTelemetryEnabled,
     runTelemetryTick,
     initOfflineQueue,
     toastMessage,
     clearToast,
   } = useFireGuardStore();
+
+  const { paletteId, radiusLabel } = useExiumThemeStore();
+
+  // Sinkronisasi token Exium Design System (palet warna, radius, dark mode)
+  useEffect(() => {
+    applyExiumThemeToDocument(paletteId, radiusLabel, darkMode);
+  }, [paletteId, radiusLabel, darkMode]);
 
   // Muat antrean offline IndexedDB saat aplikasi dibuka
   useEffect(() => {
@@ -39,20 +51,26 @@ export default function App() {
     <>
       {viewMode === 'admin' ? <AdminLayout /> : <MobileAppShell />}
 
-      {/* Global Feedback Toast */}
+      {/* Global Feedback Toast (Exium Surface / Glass) */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
           className={`fixed ${
-            viewMode === 'mobile' ? 'bottom-20 right-4 left-4 sm:left-auto sm:right-5 md:bottom-5' : 'bottom-5 right-5'
-          } z-[60] max-w-sm px-4 py-3 rounded-xl shadow-xl border text-xs font-medium flex items-center gap-3 no-print ${
+            viewMode === 'mobile'
+              ? 'bottom-20 right-4 left-4 sm:left-auto sm:right-5 md:bottom-5'
+              : 'bottom-5 right-5'
+          } z-[60] max-w-sm px-4 py-3 exium-animate-dialog border text-xs font-medium flex items-center gap-3 no-print ${
             toastMessage.tone === 'danger'
-              ? 'bg-red-600 text-white border-red-700'
+              ? 'bg-[#c31313] text-white border-[#951313]'
               : toastMessage.tone === 'success'
-                ? 'bg-emerald-700 text-white border-emerald-800'
-                : 'bg-slate-900 text-white border-slate-800'
+                ? 'bg-[#166534] text-white border-[#14532d]'
+                : 'bg-[#1b1b1b] text-[#f1f1f1] border-[#2e2e2e]'
           }`}
+          style={{
+            borderRadius: 'var(--exium-radius-component)',
+            boxShadow: 'var(--exium-shadow-lg)',
+          }}
         >
           <span className="leading-snug">{toastMessage.text}</span>
           <button

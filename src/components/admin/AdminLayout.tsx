@@ -11,13 +11,18 @@ import {
   Menu,
   Moon,
   Package,
+  Palette,
   Smartphone,
   Sun,
   Users,
   Wrench,
-  X,
 } from 'lucide-react';
 import { useFireGuardStore } from '../../store/useFireGuardStore';
+import {
+  EXIUM_COLOR_PALETTES,
+  EXIUM_ROUNDED_PRESETS,
+  useExiumThemeStore,
+} from '../../design-system/exiumTokens';
 import type { AdminModule, UserRole } from '../../services/types';
 import { canAccessModule, ROLE_LABELS } from '../../utils/fireguardRules';
 import { DashboardView } from './DashboardView';
@@ -58,7 +63,10 @@ export const AdminLayout: React.FC = () => {
     focusAssetIn3D,
   } = useFireGuardStore();
 
+  const { paletteId, radiusLabel, setPaletteId, setRadiusLabel } = useExiumThemeStore();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [themeDrawerOpen, setThemeDrawerOpen] = useState(false);
 
   const criticalOpenAlerts = alerts.filter(
     (a) => a.state === 'open' && a.severity === 'critical'
@@ -91,16 +99,18 @@ export const AdminLayout: React.FC = () => {
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
-      <div className="h-14 px-5 flex items-center gap-2.5 border-b border-slate-200 dark:border-slate-800 shrink-0">
-        <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center text-white shrink-0">
+    <div className="flex flex-col h-full bg-[var(--exium-bg-body)] border-r border-[var(--exium-border)]">
+      {/* Brand Zone (56px Exium headerH) */}
+      <div className="h-14 px-5 flex items-center gap-2.5 border-b border-[var(--exium-border)] shrink-0">
+        <div className="w-8 h-8 exium-btn-solid flex items-center justify-center shrink-0">
           <Flame className="w-4 h-4" />
         </div>
-        <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+        <span className="font-display text-base font-bold tracking-tight text-[var(--exium-fg)] whitespace-nowrap">
           FireGuard
         </span>
       </div>
 
+      {/* Main Navigation */}
       <nav aria-label="Menu utama admin" className="flex-1 overflow-y-auto p-3 space-y-1">
         {NAV_ITEMS.map((item) => {
           const allowed = canAccessModule(activeRole, item.id);
@@ -115,11 +125,12 @@ export const AdminLayout: React.FC = () => {
                 setActiveModule(item.id);
                 setMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-red-600 text-white font-semibold'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  ? 'exium-btn-solid font-semibold'
+                  : 'text-[var(--exium-fg-muted)] hover:bg-[var(--exium-an0)] hover:text-[var(--exium-fg)]'
               }`}
+              style={!isActive ? { borderRadius: 'var(--exium-radius-component)' } : undefined}
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span className="truncate">{item.label}</span>
@@ -128,12 +139,12 @@ export const AdminLayout: React.FC = () => {
         })}
       </nav>
 
-      {/* Bottom Workspace Controls: Role Switcher & Theme */}
-      <div className="p-3.5 border-t border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
+      {/* Bottom Workspace Controls: RBAC Demo Switcher & Exium Theme Controls */}
+      <div className="p-3.5 border-t border-[var(--exium-border)] space-y-2.5 text-xs">
         <div>
           <label
             htmlFor="admin-role-select"
-            className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1"
+            className="block text-[11px] font-medium text-[var(--exium-fg-subtle)] mb-1"
           >
             Simulasi Peran (Demo RBAC)
           </label>
@@ -141,7 +152,7 @@ export const AdminLayout: React.FC = () => {
             id="admin-role-select"
             value={activeRole}
             onChange={(e) => setActiveRole(e.target.value as UserRole)}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-200"
+            className="w-full px-2.5 py-1.5 exium-input text-xs font-medium"
           >
             {(Object.keys(ROLE_LABELS) as UserRole[]).map((r) => (
               <option key={r} value={r}>
@@ -151,25 +162,106 @@ export const AdminLayout: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">
-            Mode Demo Lokal
-          </span>
-          <button
-            type="button"
-            onClick={toggleDarkMode}
-            aria-label={darkMode ? 'Ubah ke mode terang' : 'Ubah ke mode gelap'}
-            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+        {/* Collapsible Exium Theme Customizer */}
+        {themeDrawerOpen && (
+          <div
+            className="p-2.5 bg-[var(--exium-bg-subtle)] border border-[var(--exium-border)] space-y-2.5"
+            style={{ borderRadius: 'var(--exium-radius-component)' }}
           >
-            {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-          </button>
+            <div>
+              <div className="text-[11px] font-medium text-[var(--exium-fg-subtle)] mb-1.5">
+                Palet Aksen Exium
+              </div>
+              <div className="flex items-center gap-1.5">
+                {EXIUM_COLOR_PALETTES.map((p) => {
+                  const selected = paletteId === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-label={`Pilih palet ${p.label}`}
+                      title={p.label}
+                      onClick={() => setPaletteId(p.id)}
+                      className={`w-6 h-6 rounded-full border border-black/15 dark:border-white/25 transition-transform ${
+                        selected
+                          ? 'ring-2 ring-offset-2 ring-[var(--exium-fg)] dark:ring-offset-[#232323] scale-105'
+                          : 'opacity-85 hover:opacity-100'
+                      }`}
+                      style={{ backgroundColor: p.solid }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className="text-[11px] font-medium text-[var(--exium-fg-subtle)] mb-1.5">
+                Radius Sudut Exium
+              </div>
+              <div className="grid grid-cols-4 gap-1">
+                {EXIUM_ROUNDED_PRESETS.map((preset) => {
+                  const selected = radiusLabel === preset.label;
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => setRadiusLabel(preset.label)}
+                      className={`py-1 text-[11px] font-semibold transition-colors ${
+                        selected
+                          ? 'exium-btn-solid'
+                          : 'bg-[var(--exium-bg-body)] border border-[var(--exium-border)] text-[var(--exium-fg-muted)] hover:text-[var(--exium-fg)]'
+                      }`}
+                      style={
+                        !selected
+                          ? { borderRadius: 'var(--exium-radius-component)' }
+                          : undefined
+                      }
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between pt-1">
+          <span className="text-[11px] text-[var(--exium-fg-subtle)]">
+            Exium UI · Mode Demo
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setThemeDrawerOpen((v) => !v)}
+              aria-label="Kustomisasi tema Exium"
+              aria-expanded={themeDrawerOpen}
+              className={`p-1.5 border transition-colors ${
+                themeDrawerOpen
+                  ? 'exium-accent-subtle border-transparent'
+                  : 'border-[var(--exium-border)] text-[var(--exium-fg-muted)] hover:bg-[var(--exium-an0)]'
+              }`}
+              style={{ borderRadius: 'var(--exium-radius-component)' }}
+            >
+              <Palette className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={darkMode ? 'Ubah ke mode terang' : 'Ubah ke mode gelap'}
+              className="p-1.5 border border-[var(--exium-border)] text-[var(--exium-fg-muted)] hover:bg-[var(--exium-an0)] transition-colors"
+              style={{ borderRadius: 'var(--exium-radius-component)' }}
+            >
+              {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F8F9FA] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex bg-[var(--exium-bg-canvas)] text-[var(--exium-fg)]">
       {/* Desktop Fixed Sidebar (248px) */}
       <aside className="hidden lg:block w-[248px] shrink-0 sticky top-0 h-screen no-print">
         {sidebarContent}
@@ -182,7 +274,7 @@ export const AdminLayout: React.FC = () => {
           <button
             type="button"
             aria-label="Tutup navigasi"
-            className="flex-1 bg-slate-950/50"
+            className="flex-1 bg-black/50 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
         </div>
@@ -190,22 +282,26 @@ export const AdminLayout: React.FC = () => {
 
       {/* Main Content Shell */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Clean SaaS Top Bar (Breadcrumb Left — Primary Action Right) */}
-        <header className="h-14 shrink-0 px-4 lg:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 sticky top-0 z-30 no-print">
+        {/* Clean Exium Frosted Top Bar (56px headerH: Breadcrumb Left — Primary Action Right) */}
+        <header className="h-14 shrink-0 px-4 lg:px-6 bg-[var(--exium-bg-body-alpha)] backdrop-blur-md border-b border-[var(--exium-border)] flex items-center justify-between gap-4 sticky top-0 z-30 no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Buka menu navigasi"
-              className="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="lg:hidden p-2 -ml-2 exium-btn-adaptive"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 truncate">
-              <span className="hidden sm:inline whitespace-nowrap">Gedung A — Menara Nusantara</span>
-              <span className="hidden sm:inline" aria-hidden="true">/</span>
-              <span className="font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+            <div className="flex items-center gap-2 text-xs text-[var(--exium-fg-subtle)] truncate">
+              <span className="hidden sm:inline whitespace-nowrap">
+                Gedung A — Menara Nusantara
+              </span>
+              <span className="hidden sm:inline" aria-hidden="true">
+                /
+              </span>
+              <span className="font-semibold text-[var(--exium-fg)] whitespace-nowrap">
                 {activeNavMeta.label}
               </span>
             </div>
@@ -215,7 +311,7 @@ export const AdminLayout: React.FC = () => {
             <button
               type="button"
               onClick={() => setViewMode('mobile')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-orange-600 hover:bg-slate-800 dark:hover:bg-orange-700 text-white text-xs font-semibold whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 exium-btn-solid text-xs font-semibold whitespace-nowrap"
             >
               <Smartphone className="w-3.5 h-3.5" />
               <span>Buka Mode Mobile</span>
@@ -227,7 +323,7 @@ export const AdminLayout: React.FC = () => {
         {topCritical && (
           <div
             data-testid="critical-alert-banner"
-            className="bg-red-600 text-white px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs no-print"
+            className="bg-[#c31313] text-white px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs no-print"
           >
             <div className="flex items-center gap-2 min-w-0">
               <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -245,14 +341,16 @@ export const AdminLayout: React.FC = () => {
               <button
                 type="button"
                 onClick={() => focusAssetIn3D(topCritical.assetId, true)}
-                className="px-2.5 py-1 rounded bg-white text-red-700 font-semibold hover:bg-red-50 whitespace-nowrap"
+                className="px-2.5 py-1 bg-white text-[#951313] font-semibold hover:bg-[#fdf2f2] whitespace-nowrap"
+                style={{ borderRadius: 'var(--exium-radius-component)' }}
               >
                 Fokus 3D
               </button>
               <button
                 type="button"
                 onClick={() => acknowledgeAlert(topCritical.id)}
-                className="px-2.5 py-1 rounded bg-red-800 text-white font-semibold hover:bg-red-900 whitespace-nowrap"
+                className="px-2.5 py-1 bg-[#951313] text-white font-semibold hover:bg-[#601616] whitespace-nowrap"
+                style={{ borderRadius: 'var(--exium-radius-component)' }}
               >
                 Konfirmasi
               </button>

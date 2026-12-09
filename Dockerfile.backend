@@ -1,0 +1,27 @@
+# ==============================================================================
+# FireGuard Backend — Production Node 20 Alpine Dockerfile (Non-Root)
+# ==============================================================================
+
+FROM node:20-alpine AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=3401
+
+COPY package.json package-lock.json* ./
+RUN if [ -f package-lock.json ]; then npm ci --omit=optional; else npm install; fi
+
+COPY tsconfig.json server.ts ./
+COPY src/services ./src/services
+COPY src/utils ./src/utils
+
+RUN chown -R node:node /app
+USER node
+
+EXPOSE 3401
+
+HEALTHCHECK --interval=20s --timeout=5s --start-period=15s --retries=5 \
+  CMD wget -qO- http://127.0.0.1:3401/api/v1/health || exit 1
+
+CMD ["npx", "tsx", "server.ts"]

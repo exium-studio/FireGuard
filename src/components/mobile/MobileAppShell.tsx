@@ -167,16 +167,16 @@ export const MobileAppShell: React.FC = () => {
 
   const mobileContent = (
     <div
-      className="flex flex-col h-full w-full bg-[#F8F9FA] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 relative overflow-hidden"
+      className="flex flex-col h-full w-full bg-[var(--exium-bg-canvas)] text-[var(--exium-fg)] relative overflow-hidden"
       data-testid="mobile-pwa-shell"
     >
-      {/* Compact Top App Bar (50px height — keeps sticky chrome <= 13% of mobile viewport) */}
-      <header className="h-[50px] shrink-0 px-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between z-20">
+      {/* Compact Exium Frosted Top App Bar (50px height — keeps sticky chrome <= 13% of mobile viewport) */}
+      <header className="h-[50px] shrink-0 px-3.5 bg-[var(--exium-bg-body-alpha)] backdrop-blur-md border-b border-[var(--exium-border)] flex items-center justify-between z-20">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center text-white shrink-0">
+          <div className="w-7 h-7 exium-btn-solid flex items-center justify-center shrink-0">
             <Flame className="w-4 h-4" />
           </div>
-          <span className="font-bold text-sm tracking-tight truncate">
+          <span className="font-display font-bold text-sm tracking-tight truncate">
             FireGuard Lapangan
           </span>
         </div>
@@ -186,11 +186,12 @@ export const MobileAppShell: React.FC = () => {
             type="button"
             onClick={() => toggleOfflineDemo()}
             aria-label={isOfflineDemo ? 'Matikan mode offline' : 'Aktifkan mode offline'}
-            className={`min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 transition-colors ${
+            className={`min-h-[36px] px-2.5 text-[11px] font-semibold inline-flex items-center gap-1 transition-colors ${
               isOfflineDemo
                 ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                : 'exium-btn-adaptive'
             }`}
+            style={{ borderRadius: 'var(--exium-radius-component)' }}
           >
             {isOfflineDemo ? (
               <>
@@ -209,7 +210,8 @@ export const MobileAppShell: React.FC = () => {
             type="button"
             onClick={() => setViewMode('admin')}
             aria-label="Kembali ke Mode Admin Web"
-            className="min-h-[36px] px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+            className="min-h-[36px] px-2.5 border border-[var(--exium-border)] bg-[var(--exium-bg-body)] text-[11px] font-medium text-[var(--exium-fg-muted)] hover:bg-[var(--exium-an0)] whitespace-nowrap"
+            style={{ borderRadius: 'var(--exium-radius-component)' }}
           >
             Admin
           </button>
@@ -225,7 +227,8 @@ export const MobileAppShell: React.FC = () => {
             {(isOfflineDemo || pendingOfflineInspections.length > 0) && (
               <div
                 data-testid="mobile-offline-banner"
-                className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs flex items-center justify-between gap-2"
+                className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs flex items-center justify-between gap-2"
+                style={{ borderRadius: 'var(--exium-radius-container)' }}
               >
                 <div>
                   <div className="font-semibold text-amber-900 dark:text-amber-200">
@@ -240,49 +243,51 @@ export const MobileAppShell: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => toggleOfflineDemo()}
-                  className="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold whitespace-nowrap min-h-[36px]"
+                  className="px-3 py-1.5 bg-amber-600 text-white font-semibold whitespace-nowrap min-h-[36px]"
+                  style={{ borderRadius: 'var(--exium-radius-component)' }}
                 >
                   {isOfflineDemo ? 'Sinkron Online' : 'Cek'}
                 </button>
               </div>
             )}
 
-            {/* 2x2 Summary KPIs */}
+            {/* 2x2 Summary KPIs (Exium elevated surfaces) */}
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
-                <div className="text-[11px] text-slate-500">Alert Aktif</div>
-                <div className="text-2xl font-bold font-mono tabular-nums text-red-600 mt-0.5">
+              <div className="exium-surface p-3.5">
+                <div className="text-[11px] text-[var(--exium-fg-subtle)]">Alert Aktif</div>
+                <div className="text-2xl font-bold font-mono tabular-nums text-[#c31313] dark:text-[#f18383] mt-0.5">
                   {openAlerts.length}
                 </div>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
-                <div className="text-[11px] text-slate-500">Tugas Tiket</div>
-                <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-0.5">
+              <div className="exium-surface p-3.5">
+                <div className="text-[11px] text-[var(--exium-fg-subtle)]">Tugas Tiket</div>
+                <div className="text-2xl font-bold font-mono tabular-nums text-[var(--exium-fg)] mt-0.5">
                   {activeTickets.length}
                 </div>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
-                <div className="text-[11px] text-slate-500">Butuh Inspeksi</div>
-                <div className="text-2xl font-bold font-mono tabular-nums text-amber-600 mt-0.5">
+              <div className="exium-surface p-3.5">
+                <div className="text-[11px] text-[var(--exium-fg-subtle)]">Butuh Inspeksi</div>
+                <div className="text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-0.5">
                   {overdueAssets.length}
                 </div>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
-                <div className="text-[11px] text-slate-500">Antrean Offline</div>
+              <div className="exium-surface p-3.5">
+                <div className="text-[11px] text-[var(--exium-fg-subtle)]">Antrean Offline</div>
                 <div
                   data-testid="mobile-offline-count"
-                  className="text-2xl font-bold font-mono tabular-nums text-indigo-600 dark:text-indigo-400 mt-0.5"
+                  className="text-2xl font-bold font-mono tabular-nums mt-0.5"
+                  style={{ color: 'var(--exium-accent-fg)' }}
                 >
                   {pendingOfflineInspections.length}
                 </div>
               </div>
             </div>
 
-            {/* Primary CTA: Mulai Scan QR */}
+            {/* Primary CTA: Mulai Scan QR (Exium Solid Button) */}
             <button
               type="button"
               onClick={() => setMobileTab('scan')}
-              className="w-full min-h-[48px] rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm"
+              className="w-full min-h-[48px] exium-btn-solid font-semibold text-sm flex items-center justify-center gap-2"
             >
               <QrCode className="w-4 h-4" />
               <span>Scan QR &amp; Inspeksi Aset</span>
@@ -778,10 +783,10 @@ export const MobileAppShell: React.FC = () => {
         )}
       </main>
 
-      {/* Fixed Bottom Navigation (60px height, 5 evenly distributed >=44px targets) */}
+      {/* Fixed Bottom Navigation (Exium Frosted Chrome, 60px height, 5 evenly distributed >=44px targets) */}
       <nav
         aria-label="Navigasi aplikasi mobile"
-        className="h-[60px] shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 items-center z-20"
+        className="h-[60px] shrink-0 bg-[var(--exium-bg-body-alpha)] backdrop-blur-md border-t border-[var(--exium-border)] grid grid-cols-5 items-center z-20"
       >
         {(
           [
@@ -799,10 +804,9 @@ export const MobileAppShell: React.FC = () => {
               type="button"
               onClick={() => setMobileTab(key)}
               className={`h-full min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                active
-                  ? 'text-red-600 dark:text-orange-400 font-semibold'
-                  : 'text-slate-500 dark:text-slate-400'
+                active ? 'font-semibold' : 'text-[var(--exium-fg-subtle)]'
               }`}
+              style={active ? { color: 'var(--exium-accent-fg)' } : undefined}
             >
               <Icon className="w-5 h-5" />
               <span className="text-[10px] leading-none">{label}</span>
@@ -815,36 +819,40 @@ export const MobileAppShell: React.FC = () => {
 
   // Render mobileContent ONCE to avoid duplicate DOM IDs, testids, or WebGL contexts
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 md:flex md:items-center md:justify-center md:px-6 md:py-6">
+    <div className="min-h-screen bg-[var(--exium-bg-canvas)] text-[var(--exium-fg)] md:flex md:items-center md:justify-center md:px-6 md:py-6">
       <div className="w-full max-w-6xl md:grid md:grid-cols-12 md:gap-8 md:items-center">
         <div className="md:col-span-5 md:flex md:justify-center">
-          <div className="h-screen w-full md:w-[390px] md:h-[780px] md:rounded-[28px] md:border-[6px] md:border-slate-900 dark:md:border-slate-800 md:shadow-2xl overflow-hidden bg-white dark:bg-slate-950">
+          <div className="h-screen w-full md:w-[390px] md:h-[780px] md:rounded-[28px] md:border-[6px] md:border-[#232323] dark:md:border-[#2e2e2e] md:shadow-2xl overflow-hidden bg-[var(--exium-bg-body)]">
             {mobileContent}
           </div>
         </div>
 
         <div className="hidden md:block md:col-span-7 space-y-5">
           <div>
-            <div className="text-xs font-semibold text-orange-600 dark:text-orange-400">
-              Mode Demo Aplikasi Lapangan (PWA Mobile)
+            <div
+              className="text-xs font-semibold"
+              style={{ color: 'var(--exium-accent-fg)' }}
+            >
+              Mode Demo Aplikasi Lapangan (PWA Mobile · Exium UI)
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--exium-fg)] mt-1">
               Simulasi Inspektur &amp; Petugas Keamanan
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+            <p className="text-sm text-[var(--exium-fg-muted)] mt-1.5 leading-relaxed">
               Aplikasi mobile dirancang khusus untuk operasi cepat di lapangan: pindai QR, isi checklist K3 dengan tanda tangan digital, simpan offline ke IndexedDB, dan lihat Denah 3D baca-saja tanpa akses konfigurasi IoT atau editor 3D.
             </p>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="exium-surface p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[var(--exium-fg)]">
               Kontrol Uji Coba Demo Interaktif
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               <button
                 type="button"
                 onClick={() => toggleOfflineDemo()}
-                className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left flex items-center gap-2.5"
+                className="p-3 border border-[var(--exium-border)] bg-[var(--exium-bg-body-soft)] hover:bg-[var(--exium-an0)] text-left flex items-center gap-2.5 transition-colors"
+                style={{ borderRadius: 'var(--exium-radius-component)' }}
               >
                 {isOfflineDemo ? (
                   <Wifi className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -852,10 +860,10 @@ export const MobileAppShell: React.FC = () => {
                   <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
                 )}
                 <div>
-                  <div className="font-semibold text-slate-900 dark:text-white">
+                  <div className="font-semibold text-[var(--exium-fg)]">
                     {isOfflineDemo ? 'Kembalikan Online & Sinkron' : 'Aktifkan Mode Offline'}
                   </div>
-                  <div className="text-slate-500">
+                  <div className="text-[var(--exium-fg-subtle)]">
                     Uji antrean IndexedDB ({pendingOfflineInspections.length} menunggu)
                   </div>
                 </div>
@@ -864,14 +872,20 @@ export const MobileAppShell: React.FC = () => {
               <button
                 type="button"
                 onClick={() => triggerSimulatorScenario('low_pressure')}
-                className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left flex items-center gap-2.5"
+                className="p-3 border border-[var(--exium-border)] bg-[var(--exium-bg-body-soft)] hover:bg-[var(--exium-an0)] text-left flex items-center gap-2.5 transition-colors"
+                style={{ borderRadius: 'var(--exium-radius-component)' }}
               >
-                <Zap className="w-4 h-4 text-red-600 shrink-0" />
+                <Zap
+                  className="w-4 h-4 shrink-0"
+                  style={{ color: 'var(--exium-accent-fg)' }}
+                />
                 <div>
-                  <div className="font-semibold text-slate-900 dark:text-white">
+                  <div className="font-semibold text-[var(--exium-fg)]">
                     Kirim Simulasi Alert IoT
                   </div>
-                  <div className="text-slate-500">Lihat alert muncul langsung di Beranda Mobile</div>
+                  <div className="text-[var(--exium-fg-subtle)]">
+                    Lihat alert muncul langsung di Beranda Mobile
+                  </div>
                 </div>
               </button>
             </div>
@@ -881,13 +895,13 @@ export const MobileAppShell: React.FC = () => {
             <button
               type="button"
               onClick={() => setViewMode('admin')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-orange-600 hover:bg-slate-800 text-white text-xs font-semibold"
+              className="inline-flex items-center gap-2 px-4 py-2.5 exium-btn-solid text-xs font-semibold"
             >
               <Monitor className="w-4 h-4" />
               <span>Kembali ke Dashboard Admin Web</span>
             </button>
-            <div className="text-xs text-slate-500 flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-slate-400" />
+            <div className="text-xs text-[var(--exium-fg-subtle)] flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5" />
               <span>Editor 3D &amp; Pengaturan IoT dinonaktifkan di Mobile sesuai PRD</span>
             </div>
           </div>

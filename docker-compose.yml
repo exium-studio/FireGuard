@@ -1,0 +1,213 @@
+# ==============================================================================
+# FireGuard — Smart Fire Safety Asset Management
+# Production Full-Stack Docker Compose (Ready for Dokploy Deployment)
+# ==============================================================================
+# Panduan Dokploy:
+# 1. Buat Compose Service di Dokploy -> arahkan ke repository ini.
+# 2. Salin seluruh variabel dari `.env.example` ke tab Environment Dokploy.
+# 3. Pada tab Domains di Dokploy:
+#    - Domain Utama (Web + API + Mobile PWA): Service `frontend`, Container Port `3400`
+#    - (Opsional) Backend API langsung: Service `backend`, Container Port `3401`
+#    - (Opsional) MinIO Console: Service `minio`, Container Port `9001`
+# 4. Aplikasi juga dipetakan ke port host 3400 (frontend) & 3401 (backend) yang dapat diubah via ENV.
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Frontend Web Admin & Mobile PWA (Vite Build + Nginx Reverse Proxy :3400)
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_DATA_MODE: ${VITE_DATA_MODE:-demo}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+        VITE_WS_URL: ${VITE_WS_URL:-/api/v1/events/stream}
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3400}:3400"
+    expose:
+      - "3400"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3400/healthz || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - fireguard-net
+      - dokploy-network
+
+  # ----------------------------------------------------------------------------
+  # 2. Backend REST API + Real-Time SSE + Rule Evaluation Engine (:3401)
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT:-3401}:3401"
+    expose:
+      - "3401"
+    environment:
+      NODE_ENV: production
+      PORT: 3401
+      FIREGUARD_DATA_MODE: ${FIREGUARD_DATA_MODE:-demo}
+      CORS_ORIGIN: ${APP_URL:-http://localhost:3400}
+      API_AUTH_TOKEN: ${API_AUTH_TOKEN:-}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-fireguard}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di Environment Dokploy}@postgres:5432/${POSTGRES_DB:-fireguard}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD wajib diisi di Environment Dokploy}@redis:6379
+      MQTT_BROKER_URL: mqtt://${MQTT_USERNAME:-fireguard_iot}:${MQTT_PASSWORD:?MQTT_PASSWORD wajib diisi di Environment Dokploy}@mosquitto:1883
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_BUCKET: ${MINIO_BUCKET:-fireguard-assets}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:?MINIO_ROOT_USER wajib diisi di Environment Dokploy}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD wajib diisi di Environment Dokploy}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3401/api/v1/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - fireguard-net
+      - dokploy-network
+
+  # ----------------------------------------------------------------------------
+  # 3. PostgreSQL 16 + TimescaleDB (Relational Assets + Time-Series IoT Telemetry)
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fireguard}
+      POSTGRES_USER: ${POSTGRES_USER:-fireguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi di Environment Dokploy}
+      TZ: ${TZ:-Asia/Jakarta}
+    volumes:
+      - fireguard_pg_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fireguard} -d ${POSTGRES_DB:-fireguard}"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - fireguard-net
+
+  # ----------------------------------------------------------------------------
+  # 4. Redis 7 (Alert Cooldown Cache, Pub/Sub, Session & Rate Limit Store)
+  # ----------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD wajib diisi di Environment Dokploy}
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - fireguard_redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"${REDIS_PASSWORD}\" redis-cli ping | grep -q PONG"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fireguard-net
+
+  # ----------------------------------------------------------------------------
+  # 5. Eclipse Mosquitto 2 (MQTT Broker + MQTT over WebSocket for IoT Sensors)
+  # ----------------------------------------------------------------------------
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:-fireguard_iot}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?MQTT_PASSWORD wajib diisi di Environment Dokploy}
+    expose:
+      - "1883"
+      - "9001"
+    # Aktifkan port berikut hanya jika perangkat IoT fisik di luar jaringan Docker terhubung langsung ke MQTT TCP:
+    # ports:
+    #   - "${MQTT_PUBLIC_PORT:-1883}:1883"
+    volumes:
+      - ./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./docker/mosquitto/entrypoint.sh:/mosquitto-entrypoint.sh:ro
+      - fireguard_mosquitto_data:/mosquitto/data
+      - fireguard_mosquitto_log:/mosquitto/log
+    entrypoint: ["/bin/sh", "/mosquitto-entrypoint.sh"]
+    networks:
+      - fireguard-net
+
+  # ----------------------------------------------------------------------------
+  # 6. MinIO S3-Compatible Object Storage (Model 3D .GLB, Foto Inspeksi, PDF)
+  # ----------------------------------------------------------------------------
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER wajib diisi di Environment Dokploy}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD wajib diisi di Environment Dokploy}
+    expose:
+      - "9000"
+      - "9001"
+    volumes:
+      - fireguard_minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - fireguard-net
+      - dokploy-network
+
+  # One-shot bucket initializer for MinIO
+  minio-init:
+    image: minio/mc:latest
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER wajib diisi di Environment Dokploy}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD wajib diisi di Environment Dokploy}
+      MINIO_BUCKET: ${MINIO_BUCKET:-fireguard-assets}
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 \"$MINIO_ROOT_USER\" \"$MINIO_ROOT_PASSWORD\" &&
+      mc mb --ignore-existing local/\"$MINIO_BUCKET\" &&
+      exit 0
+      "
+    networks:
+      - fireguard-net
+
+volumes:
+  fireguard_pg_data:
+  fireguard_redis_data:
+  fireguard_mosquitto_data:
+  fireguard_mosquitto_log:
+  fireguard_minio_data:
+
+networks:
+  fireguard-net:
+    driver: bridge
+  dokploy-network:
+    external: true

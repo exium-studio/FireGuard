@@ -699,19 +699,21 @@ export const Floorplan3DViewport: React.FC<Floorplan3DViewportProps> = ({
         <div ref={mountRef} className="w-full h-full" />
       )}
 
-      {/* Minimal Top-Left Context Label (no backdrop-blur over WebGL!) */}
+      {/* Minimal Top-Left Context Label */}
       <div className="absolute top-3 left-3 z-10 pointer-events-none">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-100 shadow-sm">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 exium-glass text-xs font-medium text-[var(--exium-fg)]">
           <span>{building.name}</span>
-          <span aria-hidden="true" className="text-slate-400">·</span>
-          <span className="text-slate-600 dark:text-slate-300">
+          <span aria-hidden="true" className="text-[var(--exium-border-strong)]">
+            ·
+          </span>
+          <span className="text-[var(--exium-fg-muted)]">
             {viewMode === 'single' || viewMode === 'top2d'
               ? activeFloor.name
               : `Semua Lantai (${building.floors.length})`}
           </span>
         </div>
         {!readOnly && (placementType || repositioningAssetId || calibrationMode) && (
-          <div className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold shadow-sm">
+          <div className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 exium-btn-solid text-xs font-semibold">
             <Crosshair className="w-3.5 h-3.5" />
             <span>
               {calibrationMode
@@ -724,33 +726,34 @@ export const Floorplan3DViewport: React.FC<Floorplan3DViewportProps> = ({
         )}
       </div>
 
-      {/* Hover Tooltip */}
+      {/* Hover Tooltip (Exium Dark Glass) */}
       {hoveredAsset && viewMode !== 'top2d' && (
         <div
-          className="absolute z-20 pointer-events-none px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs shadow-lg border border-slate-700 max-w-[220px]"
+          className="absolute z-20 pointer-events-none px-2.5 py-1.5 bg-[#171717]/90 backdrop-blur-md text-white text-xs shadow-lg border border-white/15 max-w-[220px]"
           style={{
             left: Math.min(hoveredAsset.x + 14, 520),
             top: Math.max(12, hoveredAsset.y - 44),
+            borderRadius: 'var(--exium-radius-component)',
           }}
         >
           <div className="font-mono font-semibold text-[11px]">
             {hoveredAsset.asset.code}
           </div>
-          <div className="truncate text-slate-200">{hoveredAsset.asset.name}</div>
-          <div className="text-[11px] text-slate-300 mt-0.5">
+          <div className="truncate text-[#ededed]">{hoveredAsset.asset.name}</div>
+          <div className="text-[11px] text-[#cccccc] mt-0.5">
             {ASSET_TYPE_LABELS[hoveredAsset.asset.type]} ·{' '}
             {STATUS_META[hoveredAsset.asset.status].label}
           </div>
         </div>
       )}
 
-      {/* Unified Collapsible Bottom Control Dock (Zero Viewport Occlusion) */}
+      {/* Unified Collapsible Bottom Control Dock (Exium Frosted Glass Layer) */}
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[calc(100%-24px)] max-w-[820px] flex flex-col items-center pointer-events-none">
         <button
           type="button"
           onClick={() => setDockCollapsed((v) => !v)}
           aria-label={dockCollapsed ? 'Tampilkan kontrol 3D' : 'Sembunyikan kontrol 3D'}
-          className="pointer-events-auto mb-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-t-lg bg-white/95 dark:bg-slate-900/95 border border-b-0 border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+          className="pointer-events-auto mb-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-t-lg bg-[var(--exium-bg-body-alpha)] backdrop-blur-md border border-b-0 border-[var(--exium-glass-border)] text-[11px] font-medium text-[var(--exium-fg-muted)] hover:text-[var(--exium-fg)]"
         >
           {dockCollapsed ? (
             <>
@@ -766,40 +769,52 @@ export const Floorplan3DViewport: React.FC<Floorplan3DViewportProps> = ({
         </button>
 
         {!dockCollapsed && (
-          <div className="pointer-events-auto w-full flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-lg">
+          <div className="pointer-events-auto w-full flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 exium-glass">
             {/* Floor selector */}
-            <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg">
-              {building.floors.map((fl) => (
-                <button
-                  key={fl.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectFloor(fl.id);
-                    if (viewMode === 'all' || viewMode === 'exploded') {
-                      setViewMode('single');
-                    }
-                  }}
-                  className={`px-2 py-1 text-[11px] font-medium rounded-md whitespace-nowrap transition-colors ${
-                    selectedFloorId === fl.id && (viewMode === 'single' || viewMode === 'top2d')
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  Lt.{fl.level}
-                </button>
-              ))}
+            <div
+              className="flex items-center gap-0.5 bg-[var(--exium-an0)] p-0.5"
+              style={{ borderRadius: 'var(--exium-radius-component)' }}
+            >
+              {building.floors.map((fl) => {
+                const active =
+                  selectedFloorId === fl.id && (viewMode === 'single' || viewMode === 'top2d');
+                return (
+                  <button
+                    key={fl.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectFloor(fl.id);
+                      if (viewMode === 'all' || viewMode === 'exploded') {
+                        setViewMode('single');
+                      }
+                    }}
+                    className={`px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                      active
+                        ? 'exium-btn-solid'
+                        : 'text-[var(--exium-fg-muted)] hover:text-[var(--exium-fg)]'
+                    }`}
+                    style={!active ? { borderRadius: 'var(--exium-radius-component)' } : undefined}
+                  >
+                    Lt.{fl.level}
+                  </button>
+                );
+              })}
             </div>
 
             {/* View modes */}
-            <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg">
+            <div
+              className="flex items-center gap-0.5 bg-[var(--exium-an0)] p-0.5"
+              style={{ borderRadius: 'var(--exium-radius-component)' }}
+            >
               <button
                 type="button"
                 onClick={() => setViewMode('single')}
-                className={`px-2 py-1 text-[11px] font-medium rounded-md whitespace-nowrap transition-colors ${
+                className={`px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
                   viewMode === 'single'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-[var(--exium-bg-body)] text-[var(--exium-fg)] shadow-xs'
+                    : 'text-[var(--exium-fg-muted)]'
                 }`}
+                style={{ borderRadius: 'var(--exium-radius-component)' }}
               >
                 Tunggal
               </button>
@@ -808,22 +823,24 @@ export const Floorplan3DViewport: React.FC<Floorplan3DViewportProps> = ({
                   <button
                     type="button"
                     onClick={() => setViewMode('all')}
-                    className={`px-2 py-1 text-[11px] font-medium rounded-md whitespace-nowrap transition-colors ${
+                    className={`px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
                       viewMode === 'all'
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-300'
+                        ? 'bg-[var(--exium-bg-body)] text-[var(--exium-fg)] shadow-xs'
+                        : 'text-[var(--exium-fg-muted)]'
                     }`}
+                    style={{ borderRadius: 'var(--exium-radius-component)' }}
                   >
                     Semua
                   </button>
                   <button
                     type="button"
                     onClick={() => setViewMode('exploded')}
-                    className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md whitespace-nowrap transition-colors ${
+                    className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
                       viewMode === 'exploded'
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-300'
+                        ? 'bg-[var(--exium-bg-body)] text-[var(--exium-fg)] shadow-xs'
+                        : 'text-[var(--exium-fg-muted)]'
                     }`}
+                    style={{ borderRadius: 'var(--exium-radius-component)' }}
                   >
                     <Layers className="w-3 h-3" />
                     <span>Exploded</span>
@@ -833,11 +850,12 @@ export const Floorplan3DViewport: React.FC<Floorplan3DViewportProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('top2d')}
-                className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
                   viewMode === 'top2d'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-[var(--exium-bg-body)] text-[var(--exium-fg)] shadow-xs'
+                    : 'text-[var(--exium-fg-muted)]'
                 }`}
+                style={{ borderRadius: 'var(--exium-radius-component)' }}
               >
                 <Map className="w-3 h-3" />
                 <span>2D</span>
@@ -848,7 +866,7 @@ export const Floorplan3DViewport: React.FC<Floorplan3DViewportProps> = ({
             <div className="flex items-center gap-2">
               {viewMode !== 'top2d' && (
                 <>
-                  <label className="hidden sm:flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-300">
+                  <label className="hidden sm:flex items-center gap-1 text-[11px] text-[var(--exium-fg-muted)]">
                     <Eye className="w-3.5 h-3.5" />
                     <input
                       type="range"
@@ -858,14 +876,16 @@ export const Floorplan3DViewport: React.FC<Floorplan3DViewportProps> = ({
                       value={wallOpacity}
                       onChange={(e) => setWallOpacity(Number(e.target.value))}
                       aria-label="Transparansi dinding 3D"
-                      className="w-14 accent-orange-600"
+                      className="w-14"
+                      style={{ accentColor: 'var(--exium-accent-solid)' }}
                     />
                   </label>
                   <button
                     type="button"
                     onClick={() => engineRef.current?.resetView()}
                     aria-label="Reset sudut kamera 3D"
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-2 py-1 border border-[var(--exium-border)] text-[11px] font-medium text-[var(--exium-fg-muted)] hover:bg-[var(--exium-an0)] hover:text-[var(--exium-fg)] whitespace-nowrap"
+                    style={{ borderRadius: 'var(--exium-radius-component)' }}
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Reset</span>

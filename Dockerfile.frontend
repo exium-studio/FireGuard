@@ -1,0 +1,40 @@
+# ==============================================================================
+# FireGuard Frontend — Multi-Stage Production Dockerfile (Vite -> Nginx Alpine)
+# ==============================================================================
+
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Build-time Vite configuration (optional overrides via Dokploy Build Args)
+ARG VITE_DATA_MODE=demo
+ARG VITE_API_BASE_URL=/api/v1
+ARG VITE_WS_URL=/api/v1/events/stream
+
+ENV VITE_DATA_MODE=$VITE_DATA_MODE
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ENV VITE_WS_URL=$VITE_WS_URL
+
+COPY package.json package-lock.json* ./
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+COPY . .
+
+RUN npm run build
+
+# ------------------------------------------------------------------------------
+# Production Nginx Runner
+# ------------------------------------------------------------------------------
+FROM nginx:1.27-alpine AS runner
+
+RUN rm -rf /usr/share/nginx/html/* /etc/nginx/conf.d/default.conf
+
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+EXPOSE 3400
+
+HEALTHCHECK --interval=20s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3400/healthz || exit 1
+
+CMD ["nginx", "-g", "daemon off;"]

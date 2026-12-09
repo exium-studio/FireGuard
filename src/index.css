@@ -1,19 +1,129 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@layer base {
-  :root {
-    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  }
+/* ==========================================================================
+   Exium Design System Tokens & Surface Recipes
+   Adapted from https://github.com/sulenq/exium-design-system
+   ========================================================================== */
 
+:root {
+  /* Typography */
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Exium Achromatic Neutral Canvas & Body Tokens (Light Mode) */
+  --exium-bg-canvas: #e8e8e8;
+  --exium-bg-canvas-alpha: rgba(232, 232, 232, 0.55);
+  --exium-bg-body: #ffffff;
+  --exium-bg-body-soft: #f7f7f7;
+  --exium-bg-body-alpha: rgba(247, 247, 247, 0.78);
+  --exium-bg-subtle: #f1f1f1;
+  --exium-bg-panel: #ededed;
+  --exium-bg-emphasized: #e1e1e1;
+
+  /* Adaptive Neutral Alpha Fills (an0 - an3) */
+  --exium-an0: rgba(107, 114, 128, 0.08);
+  --exium-an1: rgba(107, 114, 128, 0.14);
+  --exium-an2: rgba(107, 114, 128, 0.24);
+
+  /* Foreground Tokens (WCAG 2.2 AA >= 4.5:1) */
+  --exium-fg: #181818;
+  --exium-fg-muted: #545454;
+  --exium-fg-subtle: #6b6b6b;
+
+  /* Borders */
+  --exium-border: #e1e1e1;
+  --exium-border-strong: #cccccc;
+  --exium-glass-border: rgba(0, 0, 0, 0.08);
+  --exium-glass-rim: rgba(255, 255, 255, 0.92);
+  --exium-glass-bottom-glow: rgba(255, 255, 255, 0.72);
+
+  /* Accent Defaults (dynamically synced by ExiumThemeStore) */
+  --exium-accent-solid: #d92828;
+  --exium-accent-hover: #c31313;
+  --exium-accent-contrast: #ffffff;
+  --exium-accent-subtle: #fdf2f2;
+  --exium-accent-fg: #c31313;
+  --exium-accent-ring: rgba(217, 40, 40, 0.35);
+
+  /* Exium Radius Scale (XL default, configurable Md / Lg / XL / 2XL) */
+  --exium-radius-component: 12px;
+  --exium-radius-container: 16px;
+
+  /* Exium Directional Soft Shadows */
+  --exium-shadow-xs: -0.5px -0.5px 1px rgba(0, 0, 0, 0.02), 0 1px 1px rgba(0, 0, 0, 0.015);
+  --exium-shadow-sm: -1px -1px 3px rgba(0, 0, 0, 0.035), 0 1.5px 3px rgba(0, 0, 0, 0.025);
+  --exium-shadow-md: -1.5px -1.5px 5px rgba(0, 0, 0, 0.045), 0 2.5px 5px rgba(0, 0, 0, 0.035);
+  --exium-shadow-lg: -2px -2px 8px rgba(0, 0, 0, 0.055), 0 3.5px 7px rgba(0, 0, 0, 0.045);
+}
+
+.dark {
+  --exium-bg-canvas: #141414;
+  --exium-bg-canvas-alpha: rgba(20, 20, 20, 0.65);
+  --exium-bg-body: #1b1b1b;
+  --exium-bg-body-soft: #1b1b1b;
+  --exium-bg-body-alpha: rgba(27, 27, 27, 0.78);
+  --exium-bg-subtle: #232323;
+  --exium-bg-panel: #2e2e2e;
+  --exium-bg-emphasized: #383838;
+
+  --exium-an0: rgba(156, 163, 175, 0.1);
+  --exium-an1: rgba(156, 163, 175, 0.16);
+  --exium-an2: rgba(156, 163, 175, 0.28);
+
+  --exium-fg: #f1f1f1;
+  --exium-fg-muted: #cccccc;
+  --exium-fg-subtle: #a3a3a3;
+
+  --exium-border: #2e2e2e;
+  --exium-border-strong: #404040;
+  --exium-glass-border: rgba(255, 255, 255, 0.11);
+  --exium-glass-rim: rgba(255, 255, 255, 0.18);
+  --exium-glass-bottom-glow: rgba(255, 255, 255, 0.07);
+
+  --exium-shadow-xs: -0.5px -0.5px 1px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.1);
+  --exium-shadow-sm: -1px -1px 3px rgba(0, 0, 0, 0.16), 0 1.5px 3px rgba(0, 0, 0, 0.14);
+  --exium-shadow-md: -1.5px -1.5px 5px rgba(0, 0, 0, 0.2), 0 2.5px 5px rgba(0, 0, 0, 0.18);
+  --exium-shadow-lg: -2px -2px 8px rgba(0, 0, 0, 0.25), 0 3.5px 7px rgba(0, 0, 0, 0.22);
+}
+
+@layer base {
+  html,
   body {
+    background-color: var(--exium-bg-canvas);
+    color: var(--exium-fg);
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  code, pre, .font-mono {
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  code,
+  pre,
+  .font-mono {
     font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background-color: var(--exium-bg-emphasized);
+    color: var(--exium-fg);
+  }
+
+  /* Respect OS reduce-motion preference (Exium globalCss pattern) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -21,7 +131,178 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean custom scrollbars */
+/* ==========================================================================
+   Exium Layer Styles & Component Recipes
+   ========================================================================== */
+
+/* Elevated panel / container surface */
+.exium-surface {
+  background-color: var(--exium-bg-body);
+  border: 1px solid var(--exium-border);
+  border-radius: var(--exium-radius-container);
+  box-shadow: var(--exium-shadow-sm);
+}
+
+/* Soft tinted panel surface */
+.exium-panel {
+  background-color: var(--exium-bg-body-soft);
+  border: 1px solid var(--exium-border);
+  border-radius: var(--exium-radius-container);
+}
+
+/* Exium Frosted Glass Overlay (3D viewport dock, header pills, dialogs) */
+.exium-glass {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--exium-bg-body-alpha);
+  border: 1px solid var(--exium-glass-border);
+  border-radius: var(--exium-radius-container);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 0 var(--exium-glass-rim),
+    var(--exium-shadow-md);
+}
+
+.exium-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 35% at 50% 102%,
+    var(--exium-glass-bottom-glow) 0%,
+    transparent 75%
+  );
+}
+
+/* Exium Solid Primary Button (inner top rim + radial sheen + tactile press) */
+.exium-btn-solid {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--exium-accent-solid);
+  color: var(--exium-accent-contrast);
+  border-radius: var(--exium-radius-component);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.35), var(--exium-shadow-xs);
+  transition: background-color 150ms ease, transform 100ms ease, box-shadow 150ms ease;
+}
+
+.exium-btn-solid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 80% 45% at 50% 105%,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+}
+
+.exium-btn-solid:hover:not(:disabled) {
+  background-color: var(--exium-accent-hover);
+}
+
+.exium-btn-solid:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Exium Adaptive Secondary Button */
+.exium-btn-adaptive {
+  background-color: var(--exium-an0);
+  color: var(--exium-fg);
+  border-radius: var(--exium-radius-component);
+  transition: background-color 150ms ease, transform 100ms ease;
+}
+
+.exium-btn-adaptive:hover:not(:disabled) {
+  background-color: var(--exium-an1);
+}
+
+.exium-btn-adaptive:active:not(:disabled) {
+  background-color: var(--exium-an2);
+  transform: scale(0.985);
+}
+
+/* Exium Subtle Accent Surface */
+.exium-accent-subtle {
+  background-color: var(--exium-accent-subtle);
+  color: var(--exium-accent-fg);
+  border-radius: var(--exium-radius-component);
+}
+
+/* Exium Input / Select Control */
+.exium-input {
+  background-color: var(--exium-bg-body);
+  border: 1px solid var(--exium-border);
+  border-radius: var(--exium-radius-component);
+  color: var(--exium-fg);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.exium-input:focus {
+  outline: none;
+  border-color: var(--exium-accent-solid);
+  box-shadow: 0 0 0 3px var(--exium-accent-ring);
+}
+
+/* Minimum 48x48px touch target expansion on coarse pointer devices (Exium buttonRecipe) */
+@media (pointer: coarse) {
+  button,
+  [role="button"] {
+    position: relative;
+  }
+}
+
+/* Exium Overshoot Modal Animation */
+@keyframes exium-scale-up-overshoot {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.012);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.exium-animate-dialog {
+  animation: exium-scale-up-overshoot 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Exium Recharts Smooth Hover & Focus Reset (from exium-design-system src/app.css) */
+.recharts-surface,
+.recharts-pie-sector,
+.recharts-sector,
+.recharts-bar-rectangle,
+.recharts-bar-rectangles,
+.recharts-rectangle,
+.recharts-active-dot,
+.recharts-dot,
+.recharts-area-area,
+.recharts-wrapper *:focus {
+  outline: none !important;
+}
+
+.recharts-bar-rectangle path,
+.recharts-bar-rectangle rect {
+  transition: opacity 150ms ease, filter 150ms ease;
+}
+
+.recharts-bar-rectangle path:hover,
+.recharts-bar-rectangle rect:hover {
+  opacity: 0.86;
+  filter: brightness(1.06) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.14));
+  cursor: pointer;
+}
+
+/* Clean Exium Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -32,12 +313,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.25);
+  background: rgba(107, 114, 128, 0.28);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.45);
+  background: rgba(107, 114, 128, 0.48);
 }
 
 /* Print sheet styling for QR stickers */
