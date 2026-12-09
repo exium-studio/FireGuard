@@ -1,0 +1,6 @@
+{
+  "name": "FireGuard",
+  "description": "Platform Monitoring Alat Penyelamat Gedung dengan Denah 3D Interaktif dan IoT (Mode Demo)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
