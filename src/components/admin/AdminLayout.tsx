@@ -12,6 +12,7 @@ import {
   Moon,
   Package,
   Palette,
+  Presentation,
   Smartphone,
   Sun,
   Users,
@@ -32,6 +33,7 @@ import { IoTDevicesView } from './IoTDevicesView';
 import { AlertRulesView } from './AlertRulesView';
 import { InspectionsView, TicketsView } from './InspectionsTicketsView';
 import { ReportsView, UsersAuditView } from './ReportsUsersView';
+import { PitchKitModal } from './PitchKitModal';
 
 const NAV_ITEMS: {
   id: AdminModule;
@@ -67,6 +69,7 @@ export const AdminLayout: React.FC = () => {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [themeDrawerOpen, setThemeDrawerOpen] = useState(false);
+  const [pitchKitOpen, setPitchKitOpen] = useState(false);
 
   const criticalOpenAlerts = alerts.filter(
     (a) => a.state === 'open' && a.severity === 'critical'
@@ -307,7 +310,16 @@ export const AdminLayout: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setPitchKitOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-[var(--exium-border)] bg-[var(--exium-bg-body)] hover:bg-[var(--exium-an0)] text-xs font-semibold text-[var(--exium-fg)] whitespace-nowrap transition-colors"
+              style={{ borderRadius: 'var(--exium-radius-component)' }}
+            >
+              <Presentation className="w-3.5 h-3.5" style={{ color: 'var(--exium-accent-solid)' }} />
+              <span>Pitch Kit</span>
+            </button>
             <button
               type="button"
               onClick={() => setViewMode('mobile')}
@@ -363,6 +375,8 @@ export const AdminLayout: React.FC = () => {
           {renderContent()}
         </main>
       </div>
+
+      <PitchKitModal open={pitchKitOpen} onClose={() => setPitchKitOpen(false)} />
     </div>
   );
 };
