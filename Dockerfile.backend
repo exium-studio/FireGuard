@@ -10,7 +10,7 @@ ENV NODE_ENV=production
 ENV PORT=3401
 
 COPY package.json package-lock.json* ./
-RUN if [ -f package-lock.json ]; then npm ci --omit=optional; else npm install; fi
+RUN if [ -f package-lock.json ]; then npm ci --legacy-peer-deps --no-audit --no-fund; else npm install --legacy-peer-deps --no-audit --no-fund; fi
 
 COPY tsconfig.json server.ts ./
 COPY src/services ./src/services
@@ -24,4 +24,4 @@ EXPOSE 3401
 HEALTHCHECK --interval=20s --timeout=5s --start-period=15s --retries=5 \
   CMD wget -qO- http://127.0.0.1:3401/api/v1/health || exit 1
 
-CMD ["npx", "tsx", "server.ts"]
+CMD ["./node_modules/.bin/tsx", "server.ts"]
