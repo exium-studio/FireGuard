@@ -114,6 +114,8 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD wajib diisi di Environment Dokploy}
     command: >
       redis-server
       --appendonly yes
@@ -123,7 +125,7 @@ services:
     volumes:
       - fireguard_redis_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "REDISCLI_AUTH=\"${REDIS_PASSWORD}\" redis-cli ping | grep -q PONG"]
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -156,9 +158,11 @@ services:
 
   # ----------------------------------------------------------------------------
   # 6. MinIO S3-Compatible Object Storage (Model 3D .GLB, Foto Inspeksi, PDF)
+  # Menggunakan image publik pgsty/minio & pgsty/mc (drop-in MinIO multi-arch,
+  # karena repositori minio/minio di Docker Hub sudah dihapus oleh MinIO).
   # ----------------------------------------------------------------------------
   minio:
-    image: minio/minio:latest
+    image: pgsty/minio:latest
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -170,7 +174,7 @@ services:
     volumes:
       - fireguard_minio_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/minio/health/live || exit 1"]
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9000/minio/health/live || wget -qO- http://127.0.0.1:9000/minio/health/live || exit 1"]
       interval: 20s
       timeout: 5s
       retries: 5
@@ -181,7 +185,7 @@ services:
 
   # One-shot bucket initializer for MinIO
   minio-init:
-    image: minio/mc:latest
+    image: pgsty/mc:latest
     restart: "no"
     depends_on:
       minio:
@@ -190,12 +194,12 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER wajib diisi di Environment Dokploy}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD wajib diisi di Environment Dokploy}
       MINIO_BUCKET: ${MINIO_BUCKET:-fireguard-assets}
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 \"$MINIO_ROOT_USER\" \"$MINIO_ROOT_PASSWORD\" &&
-      mc mb --ignore-existing local/\"$MINIO_BUCKET\" &&
-      exit 0
-      "
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" &&
+        mc mb --ignore-existing "local/$$MINIO_BUCKET"
     networks:
       - fireguard-net
 
